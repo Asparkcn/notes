@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cc.aspark.contentservice.mapper.QuestionListItemMapper">
+    <select id="nextRank" resultType="int">
+        SELECT COALESCE(MAX(`rank`), 0) + 1
+        FROM `question_list_item`
+        WHERE `question_list_id` = ${questionListId};
+    </select>
+
+    <update id="updateQuestionRank" parameterType="cc.aspark.contentservice.model.entity.QuestionListItem">
+        UPDATE `question_list_item`
+        SET `rank` = #{rank}
+        WHERE `question_list_id` = #{questionListId}
+          AND `question_id` = #{questionId}
+    </update>
+</mapper>
+

@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration= \
+  cc.aspark.common.interceptors.UserHandlerInterceptor, \
+  cc.aspark.common.interceptors.UserRequestInterceptor, \
+  cc.aspark.common.config.WebMvcConfig, \
+  cc.aspark.common.config.AspectAutoConfiguration

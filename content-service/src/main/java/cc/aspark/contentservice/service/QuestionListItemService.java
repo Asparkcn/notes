@@ -1,0 +1,58 @@
+package cc.aspark.contentservice.service;
+
+import cc.aspark.common.model.base.ApiResponse;
+import cc.aspark.common.model.base.EmptyVO;
+import cc.aspark.contentservice.model.dto.questionListItem.CreateQuestionListItemBody;
+import cc.aspark.contentservice.model.dto.questionListItem.QuestionListItemQueryParams;
+import cc.aspark.contentservice.model.dto.questionListItem.SortQuestionListItemBody;
+import cc.aspark.contentservice.model.entity.QuestionListItem;
+import cc.aspark.contentservice.model.vo.questionListItem.CreateQuestionListItemVO;
+import cc.aspark.contentservice.model.vo.questionListItem.QuestionListItemUserVO;
+import cc.aspark.contentservice.model.vo.questionListItem.QuestionListItemVO;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
+
+public interface QuestionListItemService extends IService<QuestionListItem> {
+
+    /**
+     * 获取题单项（用户端）
+     *
+     * @param queryParams 查询参数
+     * @return 返回一个包含题单项的ApiResponse对象
+     */
+    ApiResponse<List<QuestionListItemUserVO>> userGetQuestionListItems(QuestionListItemQueryParams queryParams);
+
+    /**
+     * 获取题单项（管理端）
+     *
+     * @param questionListId 题单的ID，用于指定获取哪个题单的项
+     * @return 返回一个包含题单项的ApiResponse对象
+     */
+    ApiResponse<List<QuestionListItemVO>> getQuestionListItems(Long questionListId);
+
+    /**
+     * 创建题单项
+     *
+     * @param body 包含创建题单项所需信息的请求体
+     * @return 返回一个包含创建题单项结果的ApiResponse对象
+     */
+    ApiResponse<CreateQuestionListItemVO> createQuestionListItem(CreateQuestionListItemBody body);
+
+    /**
+     * 删除题单项
+     *
+     * @param questionListId 题单的ID，用于指定从哪个题单中删除项
+     * @param questionId     要删除的问题的ID
+     * @return 返回一个表示删除操作结果的ApiResponse对象
+     */
+    ApiResponse<EmptyVO> deleteQuestionListItem(Long questionListId, Long questionId);
+
+    /**
+     * 对题单项进行排序
+     *
+     * @param body 包含排序信息，包括题单ID和题单项ID列表
+     * @return 返回一个表示排序操作结果的ApiResponse对象
+     */
+    ApiResponse<EmptyVO> sortQuestionListItem(SortQuestionListItemBody body);
+}

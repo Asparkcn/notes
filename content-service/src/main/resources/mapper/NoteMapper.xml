@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cc.aspark.contentservice.mapper.NoteMapper">
+
+
+    <select id="filterFinishedQuestionIdsByUser" resultType="long">
+        <if test="questionIds != null and questionIds.size > 0">
+            SELECT question_id
+            FROM note
+            WHERE author_id = #{authorId}
+            AND question_id IN
+            <foreach collection="questionIds" item="questionId" open="(" separator="," close=")">
+                #{questionId}
+            </foreach>
+        </if>
+        <if test="questionIds == null or questionIds.size == 0">
+            SELECT question_id FROM note WHERE 1 = 0
+        </if>
+    </select>
+
+    <resultMap id="NoteRankListItemMap" type="cc.aspark.contentservice.model.vo.note.NoteRankListItem">
+        <result property="userId" column="author_id"/>
+        <result property="username" column="username"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="noteCount" column="author_notes_count"/>
+        <result property="rank" column="rank"/>
+    </resultMap>
+
+    <select id="submitNoteRank" resultMap="NoteRankListItemMap">
+        SELECT author_id,
+               user.username,
+               user.avatar_url,
+               COUNT(note_id) AS author_notes_count,
+               RANK() OVER (ORDER BY COUNT(note_id) DESC) AS `rank`
+        FROM note
+                 INNER JOIN user ON note.author_id = user.user_id
+        WHERE DATE (note.created_at) = CURDATE()
+        GROUP BY author_id, user.username, user.avatar_url
+        ORDER BY author_notes_count DESC LIMIT 10
+    </select>
+
+    <resultMap id="submitNoteHeatMapMap" type="cc.aspark.contentservice.model.vo.note.NoteHeatMapItem">
+        <result property="count" column="note_count"/>
+        <result property="date" column="note_date"/>
+        <result property="rank" column="note_rank"/>
+    </resultMap>
+
+    <!-- sql 复杂度较高，导致使用 IDEA 的 command + option + L 格式化时，
+         COUNT 函数和 DATE 函数前后会被自动加上空格，这将导致 sql 语法错误
+         切记切记这段 sql 不要使用 IDEA 进行自动格式化！！！-->
+    <select id="submitNoteHeatMap" resultMap="submitNoteHeatMapMap">
+        WITH DailyNoteCounts AS (
+            SELECT author_id,
+            DATE(created_at) AS note_date,
+            COUNT(note_id) AS note_count
+        FROM note
+        WHERE DATE(created_at) BETWEEN DATE_SUB(CURRENT_DATE, INTERVAL 94 DAY) AND CURRENT_DATE
+        GROUP BY author_id, DATE(created_at)
+            ),
+            RankedNotes AS (
+        SELECT author_id, note_date, note_count,
+            RANK() OVER (PARTITION BY note_date ORDER BY note_count DESC) AS note_rank
+        FROM DailyNoteCounts
+            )
+        SELECT note_date,
+               note_count,
+               note_rank
+        FROM RankedNotes
+        WHERE author_id = #{authorId};
+    </select>
+
+    <resultMap id="submitNoteTop3CountMap" type="cc.aspark.contentservice.model.vo.note.Top3Count">
+        <result property="thisMonthTop3Count" column="this_month_top_3"/>
+        <result property="lastMonthTop3Count" column="last_month_top_3"/>
+    </resultMap>
+
+    <!-- 同上，不要格式化-->
+    <select id="submitNoteTop3Count" resultMap="submitNoteTop3CountMap">
+        WITH DailyNoteCounts AS (SELECT author_id,
+            DATE(created_at) AS note_date
+           , COUNT(note_id) AS note_count
+        FROM note
+        WHERE DATE(created_at) BETWEEN DATE_SUB(CURDATE()
+            , INTERVAL DAYOFMONTH(CURDATE()) - 1 DAY) - INTERVAL 1 MONTH
+          AND LAST_DAY(CURDATE())
+        GROUP BY author_id, DATE(created_at)
+            ),
+            RankedNotes AS (
+        SELECT author_id, note_date, note_count, RANK() OVER (PARTITION BY note_date ORDER BY note_count DESC) AS note_rank
+        FROM DailyNoteCounts
+            )
+        SELECT author_id,
+               SUM(
+                       CASE
+                           WHEN
+        <![CDATA[note_rank <= 3]]>
+                                   AND note_date BETWEEN DATE_SUB(CURDATE(), INTERVAL DAYOFMONTH(CURDATE()) - 1 DAY) -
+                       INTERVAL 1 MONTH
+                           AND LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+                       THEN 1
+                       ELSE 0
+                       END
+               ) AS last_month_top_3,
+               SUM(
+                       CASE
+                           WHEN
+        <![CDATA[note_rank <= 3]]>
+                                   AND note_date BETWEEN DATE_SUB(CURDATE(), INTERVAL DAYOFMONTH(CURDATE()) - 1 DAY)
+                                   AND LAST_DAY(CURDATE())
+                               THEN 1
+                           ELSE 0
+                           END
+               ) AS this_month_top_3
+        FROM RankedNotes
+        WHERE author_id = #{authorId}
+        GROUP BY author_id
+    </select>
+
+    <select id="getTodayNoteCount" resultType="integer">
+        SELECT COUNT(*)
+        FROM note
+        WHERE DATE(created_at) = CURDATE()
+    </select>
+
+    <select id="getTodaySubmitNoteUserCount" resultType="integer">
+        SELECT COUNT(DISTINCT author_id)
+        FROM note
+        WHERE DATE(created_at) = CURDATE()
+        GROUP BY author_id
+    </select>
+
+    <select id="getTotalNoteCount" resultType="integer">
+        SELECT COUNT(*)
+        FROM note
+    </select>
+
+</mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cc.aspark.contentservice.mapper.QuestionMapper">
+
+    <select id="findByKeyword" resultType="cc.aspark.contentservice.model.entity.Question">
+        SELECT *
+        FROM question
+        <choose>
+            <when test="keyword != null">
+                WHERE title LIKE CONCAT('%', #{keyword}, '%')
+            </when>
+            <otherwise>
+                WHERE 1 = 2
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

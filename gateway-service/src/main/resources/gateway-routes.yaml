@@ -1,0 +1,49 @@
+- id: user-service
+  uri: lb://user-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /users/**
+        pattern_1: /admin/users/**
+- id: content-service
+  uri: lb://content-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /categories/**
+        pattern_1: /admin/categories/**
+        pattern_2: /questions/**
+        pattern_3: /admin/questions/**
+        pattern_4: /comments/**
+        pattern_5: /notes/**
+        pattern_6: /like/note/**
+        pattern_7: /admin/questionlists/**
+        pattern_8: /questionlist-items/**
+        pattern_9: /admin//questionlist-items/**
+- id: file-service
+  uri: lb://file-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /file/**
+        pattern_1: /upload/**
+- id: organization-service
+  uri: lb://organization-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /collections/**
+- id: notification-service
+  uri: lb://notification-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /email/**
+        pattern_1: /message/**
+- id: search-service
+  uri: lb://search-service
+  predicates:
+    - name: Path
+      args:
+        pattern_0: /search/**
+        pattern_1: /admin/search/**

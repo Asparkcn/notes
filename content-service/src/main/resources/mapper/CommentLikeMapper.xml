@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cc.aspark.contentservice.mapper.CommentLikeMapper">
+    <!-- 查询用户点赞的评论ID列表 -->
+    <select id="findUserLikedCommentIds" resultType="Long">
+        SELECT DISTINCT comment_id FROM comment_like
+        WHERE user_id = #{userId}
+        AND comment_id IN
+        <foreach collection="commentIds" item="commentId" open="(" separator="," close=")">
+            #{commentId}
+        </foreach>
+    </select>
+</mapper> 
